@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <title>Login • DM111</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="container">
+    <div class="nav">
+      <strong>DM111</strong>
+      <div class="right"><span class="badge">Área de Login</span></div>
+    </div>
+
+    <div class="card">
+      <h2>Entrar</h2>
+      <form id="f" class="row">
+        <div><label>Email</label><input id="email" type="email" required></div>
+        <div><label>Senha</label><input id="password" type="password" required></div>
+        <div><label>&nbsp;</label><button class="btn btn-primary" type="submit">Entrar</button></div>
+      </form>
+      <p class="center">Não tem conta? <a href="/register.html">Registre-se</a></p>
+    </div>
+  </div>
+
+  <script src="/js/auth.js"></script>
+  <script>
+    redirectIfAuthed();
+    document.getElementById("f").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const body = {
+          email: document.getElementById("email").value,
+          password: document.getElementById("password").value
+        };
+        const res = await fetch("/auth/login", {
+          method:"POST", headers:{"Content-Type":"application/json"},
+          body: JSON.stringify(body)
+        }).then(r => r.json());
+        if(res.token){ setToken(res.token); goTo("/restaurants.html"); }
+        else{ alert("Falha no login"); }
+      } catch(err){ alert(err.message||err); }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <title>Restaurantes • DM111</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="container">
+    <div class="nav">
+      <strong>DM111</strong>
+      <a href="/restaurants.html">Restaurantes</a>
+      <a href="/promotions.html">Promoções</a>
+      <div class="right">
+        <span id="who" class="badge">...</span>
+        <a class="btn" href="javascript:logout()">Sair</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Novo restaurante</h2>
+      <form id="create" class="row">
+        <div><label>Nome</label><input id="rname" required></div>
+        <div><label>Owner (userId)</label><input id="owner" type="number" required></div>
+        <div><label>&nbsp;</label><button class="btn btn-primary" type="submit">Criar</button></div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div><label>Filtrar por dono (userId)</label><input id="fowner" type="number"></div>
+        <div><label>&nbsp;</label><button id="reload" class="btn">Recarregar</button></div>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>ID</th><th>Nome</th><th>Dono</th><th style="width:200px">Ações</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <script src="/js/auth.js"></script>
+  <script>
+    requireAuth();
+    const u = currentUser(); document.getElementById("who").textContent = u?.email || "usuário";
+
+    async function load(){
+      const ownerId = document.getElementById("fowner").value;
+      const q = ownerId ? ("?ownerId=" + ownerId) : "";
+      const list = await api("/api/restaurants"+q);
+      const tb = document.getElementById("tbody"); tb.innerHTML = "";
+      for(const r of list){
+        tb.insertAdjacentHTML("beforeend", `
+          <tr>
+            <td>${r.id}</td>
+            <td><input class="nm" data-id="${r.id}" value="${r.name}"></td>
+            <td><input class="own" data-id="${r.id}" value="${r.owner?.id||''}" type="number"></td>
+            <td>
+              <button class="btn btn-primary save" data-id="${r.id}">Salvar</button>
+              <button class="btn btn-danger del" data-id="${r.id}">Excluir</button>
+            </td>
+          </tr>`);
+      }
+    }
+
+    document.getElementById("reload").onclick = () => load();
+
+    document.getElementById("create").addEventListener("submit", async (e)=>{
+      e.preventDefault();
+      await api("/api/restaurants", {
+        method:"POST",
+        body: JSON.stringify({
+          name: document.getElementById("rname").value,
+          ownerId: Number(document.getElementById("owner").value)
+        })
+      });
+      e.target.reset(); load();
+    });
+
+    document.getElementById("tbody").addEventListener("click", async (e)=>{
+      const id = e.target.dataset.id; if(!id) return;
+      if(e.target.classList.contains("del")){
+        await api("/api/restaurants/"+id,{method:"DELETE"}); load();
+      }
+      if(e.target.classList.contains("save")){
+        const tr = e.target.closest("tr");
+        const name = tr.querySelector(".nm").value;
+        const ownerId = Number(tr.querySelector(".own").value);
+        await api("/api/restaurants/"+id,{
+          method:"PUT", body: JSON.stringify({name, ownerId})
+        }); load();
+      }
+    });
+
+    load();
+  </script>
+</body>
+</html>

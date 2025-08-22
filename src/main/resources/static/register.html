@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <title>Registrar • DM111</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="container">
+    <div class="nav">
+      <a href="/login.html">Voltar ao Login</a>
+      <div class="right"><span class="badge">Cadastro</span></div>
+    </div>
+
+    <div class="card">
+      <h2>Criar conta</h2>
+      <form id="f" class="row">
+        <div><label>Nome</label><input id="name" required></div>
+        <div><label>Email</label><input id="email" type="email" required></div>
+        <div><label>Senha</label><input id="password" type="password" required></div>
+        <div class="row" style="grid-template-columns:1fr;">
+          <label>Categorias preferidas (separadas por vírgula)</label>
+          <input id="cats" placeholder="pizza,sushi,burgers">
+        </div>
+        <div><label>&nbsp;</label><button class="btn btn-primary" type="submit">Criar</button></div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+  document.getElementById("f").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const cats = document.getElementById("cats").value.split(",").map(s=>s.trim()).filter(Boolean);
+    const body = {
+      name: name.value, email: email.value, password: password.value,
+      preferredCategories: cats
+    };
+    const ok = await fetch("/auth/register", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify(body)
+    }).then(r=>r.ok);
+    ok ? (alert("Usuário criado! Faça login."), location.href="/login.html")
+       : alert("Erro ao registrar");
+  });
+  </script>
+</body>
+</html>

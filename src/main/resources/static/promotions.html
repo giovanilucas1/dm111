@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <title>Promoções • DM111</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="container">
+    <div class="nav">
+      <strong>DM111</strong>
+      <a href="/restaurants.html">Restaurantes</a>
+      <a href="/promotions.html">Promoções</a>
+      <div class="right">
+        <span id="who" class="badge">...</span>
+        <a class="btn" href="javascript:logout()">Sair</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Nova promoção</h2>
+      <form id="create" class="row">
+        <div><label>Restaurante ID</label><input id="rid" type="number" required></div>
+        <div><label>Título</label><input id="ptitle" required></div>
+        <div><label>Categoria</label><input id="pcat" required></div>
+        <div><label>Preço</label><input id="pprice" type="number" step="0.01" required></div>
+        <div><label>&nbsp;</label><button class="btn btn-primary" type="submit">Criar</button></div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div><label>Lista por restaurante ID</label><input id="frid" type="number"></div>
+        <div><label>&nbsp;</label><button id="reload" class="btn">Recarregar</button></div>
+      </div>
+
+      <div class="table-wrap"><table>
+        <thead><tr><th>ID</th><th>Título</th><th>Categoria</th><th>Preço</th><th>Rest.</th><th style="width:200px">Ações</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <script src="/js/auth.js"></script>
+<script>
+// auth.js
+function getToken(){ return localStorage.getItem("jwt") || ""; }
+function setToken(t){ localStorage.setItem("jwt", t); }
+function logout(){ localStorage.removeItem("jwt"); location.href="/login.html"; }
+function isAuthed(){ return !!getToken(); }
+function requireAuth(){ if(!isAuthed()) logout(); }
+
+async function api(url, opt = {}){
+  opt.headers = Object.assign(
+    {"Content-Type":"application/json"},
+    opt.headers || {},
+    getToken() ? {"Authorization":"Bearer " + getToken()} : {}
+  );
+  const res = await fetch(url, opt);
+  if(res.status === 401 || res.status === 403){ logout(); return; }
+  if(res.status === 204) return null;
+  if(!res.ok){
+    const txt = await res.text().catch(()=> "Erro");
+    throw new Error(`HTTP ${res.status}` + (txt ? ` - ${txt}` : ""));
+  }
+  const ct = res.headers.get("content-type") || "";
+  return ct.includes("application/json") ? res.json() : res.text();
+}
+</script>
+
+</body>
+</html>
